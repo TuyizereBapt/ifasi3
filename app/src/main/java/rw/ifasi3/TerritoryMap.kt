@@ -121,7 +121,7 @@ fun TerritoryMap(
     val major = if (dark) Color(0xff756343) else Color(0xfffff4cf)
     val lineEdge = if (dark) Color(0xff151a2a) else Color.White
     val textInk = Ink
-    val primary = Indigo
+    val primary = Primary
     val surface = Paper
     val density = androidx.compose.ui.platform.LocalDensity.current.density
     var projection by remember(layer != MapLayer.Offline) { mutableStateOf<MapProjection?>(null) }

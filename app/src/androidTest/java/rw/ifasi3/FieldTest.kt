@@ -133,10 +133,12 @@ class FieldTest {
                 db.version = 1
             }
             val db = Room.databaseBuilder(context, IfasiDatabase::class.java, name)
-                .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments).build()
+                .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments, IfasiDatabase.publisherPhone).build()
             try {
                 val dao = db.records()
                 assertEquals(Publisher(1, "Upgrade example"), dao.people().first().single())
+                assertEquals(1, dao.updateContact(1, "Upgrade example", "+250 780 000 001"))
+                assertEquals("+250 780 000 001", dao.people().first().single().phone)
                 assertEquals(listOf(
                     Assignment(AssignmentRecord(5, 106, 10, 30), listOf(1L)),
                     Assignment(AssignmentRecord(1, 106, 1, 20, 10), listOf(1L))

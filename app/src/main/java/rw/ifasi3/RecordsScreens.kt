@@ -23,7 +23,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -70,16 +69,6 @@ internal fun ReleaseDialog(ui: FieldState, record: Assignment, cancel: () -> Uni
 }
 
 @Composable
-fun PersonDialog(person: Publisher?, model: FieldModel, close: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(person?.name.orEmpty()) }
-    AlertDialog(onDismissRequest=close,title={Text(if(person == null) "Add publisher" else "Edit publisher")},
-        text={OutlinedTextField(name,{name=it.take(100)},singleLine=true,label={Text("Full name")})},
-        confirmButton={TextButton(enabled=name.isNotBlank(),onClick={model.publisher(name,person);close()}) {
-            Text("Save")
-        }}, dismissButton={TextButton(onClick=close){Text("Cancel")}})
-}
-
-@Composable
 fun Empty(title: String,caption: String,action: @Composable ()->Unit = {}) {
     Column(Modifier.fillMaxWidth().padding(24.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text(title,fontWeight=FontWeight.Bold,fontSize=19.sp)
@@ -119,7 +108,7 @@ fun Dashboard(ui: FieldState, show: (Int) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Compact.gap),
             horizontalArrangement = Arrangement.spacedBy(Compact.gap)) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Surface(color = Color(0xff523acc), contentColor = Color.White, shape = Compact.card) {
+                Surface(color = Primary, contentColor = MaterialTheme.colorScheme.onPrimary, shape = Compact.card) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Kigali   /   ${ui.atlas.zones.size} zones", style = MaterialTheme.typography.labelMedium)
@@ -129,7 +118,7 @@ fun Dashboard(ui: FieldState, show: (Int) -> Unit) {
                         Text("${ui.open.size} of $total in use", fontSize = 20.sp, lineHeight = 24.sp,
                             fontWeight = FontWeight.Bold)
                         LinearProgressIndicator(progress = { ui.open.size.toFloat()/total },
-                            color = Color.White, trackColor = Color.White.copy(alpha = .25f),
+                            color = LocalContentColor.current, trackColor = LocalContentColor.current.copy(alpha = .25f),
                             modifier = Modifier.fillMaxWidth())
                     }
                 }
@@ -265,7 +254,7 @@ fun Reports(ui: FieldState,show: (Int)->Unit) {
                     DropdownMenuItem(
                         text = { Text(option.menuLabel) },
                         trailingIcon = if (option == sort) ({
-                            Icon(Icons.Outlined.Check, null, Modifier.size(18.dp), tint = Indigo)
+                            Icon(Icons.Outlined.Check, null, Modifier.size(18.dp), tint = Primary)
                         }) else null,
                         onClick = { sort = option; sortMenu = false }
                     )

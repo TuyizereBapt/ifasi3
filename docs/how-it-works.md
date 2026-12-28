@@ -12,7 +12,7 @@ The first time you open the app, all 146 territories are available. You can expl
 
 - Tap or swipe up on the bottom territory summary bar to expand the territory list for the current zone.
 - Tap **Full map** above the location button to hide the header, chips, summary and tabs. Use **Restore controls** or Android Back to return to that view. **Fit map** changes the framing instead.
-- Open the three-dot menu on any tab and choose **System**, **Light** or **Dark**. The choice persists on this device.
+- Open the three-dot menu on **Territories** and choose **System**, **Light** or **Dark**. The choice persists on this device.
 - Wider windows put navigation on the left. When there is room, a side panel shows the zone list, numbered sections or territory history alongside the map. A mouse wheel zooms the map. With the map focused, the arrow keys pan, + and − zoom, and Enter opens details at the center.
 
 ## Change map layers
@@ -64,12 +64,12 @@ Tap the location button above **Fit map** and allow location access. The blue do
 
 ## Assign a territory
 
-1. Open **Publishers**, tap **Add publisher**, enter a name and tap **Save**. You can also add someone while making an assignment.
+1. Open **Publishers**, tap **Add publisher**, enter a name and optionally a phone number, then tap **Save publisher**. Select **Add another after saving** to keep entering publishers. You can also add someone while making an assignment.
 2. Hold a territory and choose **Assign territory**. You can also tap **Details** on an already selected territory.
 3. Check one or more names. You can search for the next person without losing your selection. Tap a name’s × to remove it before confirming. Each publisher can hold one open territory at a time.
 4. Check **Due back** and tap **Confirm**. Everyone on the assignment shares the same start date (today) and due date (four months from today by default). You can change it to today or any later date.
 
-In **Publishers**, search by name or tap **Available** to see people without an open assignment. Tap a name or choose **View assignments** from its menu. Use the pencil to edit the name.
+In **Publishers**, search by name or tap **Available** to see people without an open assignment. Tap a name or choose **View assignments** from its menu. Use the pencil to edit the name or phone number. Clear the phone field to remove it.
 
 - With an active assignment, check the dates and who shares the territory. Tap **View territory** to open the map. Choose **Release** or **Release for all** to review and confirm a return.
 - With no current assignment, tap **Assign territory** and choose an available territory by number or zone. The publisher is already selected. You can add others, set the due date and confirm.
@@ -84,6 +84,14 @@ In **Publishers**, tap the publisher and find the entry by territory number and 
 Deletion permanently removes just that record from history and future CSV exports. Deleting a shared assignment removes it from every listed publisher’s history. Deleting a current assignment frees the territory and all its publishers. Deleting an earlier record leaves any subsequent holder unchanged. Walking starts and previously exported files stay intact. If the assignment has changed since you opened the prompt, reopen its history before trying again.
 
 Use **Release** for an ordinary return so the dates remain in reports.
+
+### Import and export publishers
+
+Open the three-dot menu in the **Publishers** header. The menu beside a name applies to that person only.
+
+- **Export to .txt** saves all active publishers, including people outside the current search. **Include phone numbers** starts off. Turn it on only if the recipient should have the numbers. Check the preview, tap **Save .txt file** and choose a destination. The file excludes territory assignments and archived publishers.
+- **Import from .txt** accepts UTF-8 text with one full name per line and no heading. To include a phone number, put a tab between the name and number. Keep names under 101 characters and numbers at most 40 characters. Use files up to 2 MB with up to 10,000 distinct entries.
+- Choose the file and review the selected names. Repeated and invalid lines are skipped. Possible matches with active or archived records or another line in the file start unchecked. Select a match only to add a separate person. Import adds the selected people without changing existing contacts or assignments.
 
 ### Remove a publisher
 

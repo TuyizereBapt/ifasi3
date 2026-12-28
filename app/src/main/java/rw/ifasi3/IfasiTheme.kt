@@ -49,13 +49,20 @@ internal object Compact {
     val card = RoundedCornerShape(12.dp)
     val sheet = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     val buttonPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-    val accent = Color(0xff5841d6)
 }
 
+// The launcher map's deep teal and a lighter counterpart for dark surfaces.
+private val LogoTeal = Color(0xff00765e)
+private val Mint = Color(0xff75e3c3)
+private val PaleMint = Color(0xffdff7ee)
+private val DeepTeal = Color(0xff093f38)
+
 private val light = lightColorScheme(
-    primary = Color(0xff5740d7), onPrimary = Color.White,
-    primaryContainer = Color(0xffeeebff), onPrimaryContainer = Color(0xff5740d7),
-    secondaryContainer = Color(0xffeeebff), onSecondaryContainer = Color(0xff5740d7),
+    primary = LogoTeal, onPrimary = Color.White, inversePrimary = Mint,
+    primaryContainer = PaleMint, onPrimaryContainer = DeepTeal,
+    secondary = LogoTeal, onSecondary = Color.White,
+    secondaryContainer = PaleMint, onSecondaryContainer = DeepTeal,
+    surfaceTint = LogoTeal,
     background = Color(0xfff6f7fb), onBackground = Color(0xff1b2035),
     surface = Color.White, onSurface = Color(0xff1b2035),
     surfaceContainer = Color.White, surfaceContainerLow = Color(0xfff6f7fb),
@@ -63,9 +70,11 @@ private val light = lightColorScheme(
     onSurfaceVariant = Color(0xff636b83), outlineVariant = Color(0xffe5e7ef)
 )
 private val dark = darkColorScheme(
-    primary = Color(0xffb7aaff), onPrimary = Color(0xff20124f),
-    primaryContainer = Color(0xff38315c), onPrimaryContainer = Color(0xffd1c9ff),
-    secondaryContainer = Color(0xff38315c), onSecondaryContainer = Color(0xffd1c9ff),
+    primary = Mint, onPrimary = Color(0xff00382c), inversePrimary = LogoTeal,
+    primaryContainer = DeepTeal, onPrimaryContainer = PaleMint,
+    secondary = Mint, onSecondary = Color(0xff00382c),
+    secondaryContainer = DeepTeal, onSecondaryContainer = PaleMint,
+    surfaceTint = Mint,
     background = Color(0xff121421), onBackground = Color(0xfff0f1fa),
     surface = Color(0xff1c1f30), onSurface = Color(0xfff0f1fa),
     surfaceContainer = Color(0xff1c1f30), surfaceContainerLow = Color(0xff1c1f30),
@@ -86,8 +95,8 @@ private val compactType = Typography(
 
 internal val Ink: Color @Composable get() = MaterialTheme.colorScheme.onSurface
 internal val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
-internal val Indigo: Color @Composable get() = MaterialTheme.colorScheme.primary
-internal val Lilac: Color @Composable get() = MaterialTheme.colorScheme.primaryContainer
+internal val Primary: Color @Composable get() = MaterialTheme.colorScheme.primary
+internal val PrimaryContainer: Color @Composable get() = MaterialTheme.colorScheme.primaryContainer
 internal val Mist: Color @Composable get() = MaterialTheme.colorScheme.background
 internal val Paper: Color @Composable get() = MaterialTheme.colorScheme.surface
 internal val LocalDark = staticCompositionLocalOf { false }
@@ -95,13 +104,13 @@ internal val LocalDark = staticCompositionLocalOf { false }
 // Saturated fills keep white text legible on small canvas markers in either theme.
 internal val Status.markerColor: Color get() = when (this) {
     Status.Available -> Color(0xff087458)
-    Status.Assigned -> Compact.accent
+    Status.Assigned -> Color(0xff205eab)
     Status.Soon -> Color(0xff935100)
     Status.Late -> Color(0xffb53749)
 }
 internal val Status.tint: Color @Composable get() = if (!LocalDark.current) markerColor else when (this) {
     Status.Available -> Color(0xff72dfbc)
-    Status.Assigned -> Indigo
+    Status.Assigned -> Color(0xff9fcaff)
     Status.Soon -> Color(0xffffc06c)
     Status.Late -> Color(0xffff94a1)
 }
@@ -187,7 +196,7 @@ internal fun CompactSearchField(
         singleLine = true,
         interactionSource = interactions,
         textStyle = MaterialTheme.typography.bodyMedium.copy(color = Ink),
-        cursorBrush = SolidColor(Indigo),
+        cursorBrush = SolidColor(Primary),
         decorationBox = { innerTextField ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Surface(
@@ -196,7 +205,7 @@ internal fun CompactSearchField(
                     color = Paper,
                     border = BorderStroke(
                         width = if (focused) 1.5.dp else 1.dp,
-                        color = if (focused) Indigo else MaterialTheme.colorScheme.outlineVariant
+                        color = if (focused) Primary else MaterialTheme.colorScheme.outlineVariant
                     )
                 ) {
                     Row(
@@ -204,7 +213,7 @@ internal fun CompactSearchField(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = if (focused) Indigo else Muted)
+                        Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = if (focused) Primary else Muted)
                         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
                             if (value.isEmpty()) {
                                 Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = Muted,

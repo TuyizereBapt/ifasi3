@@ -105,7 +105,7 @@ internal fun AssignmentPicker(
                     Row(Modifier.heightIn(min = Compact.touch), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Publishers", style = type.titleMedium)
-                        Text("${selected.size} selected", Modifier.background(Lilac, CircleShape)
+                        Text("${selected.size} selected", Modifier.background(PrimaryContainer, CircleShape)
                             .padding(horizontal = 9.dp, vertical = 4.dp),
                             color = MaterialTheme.colorScheme.onPrimaryContainer, style = type.labelMedium)
                     }
@@ -158,10 +158,10 @@ internal fun AssignmentPicker(
         Surface(onClick = onDate, shape = Compact.card, color = Paper) {
             Row(Modifier.fillMaxWidth().heightIn(min = Compact.touch).padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.DateRange, null, tint = Indigo, modifier = Modifier.size(19.dp))
+                Icon(Icons.Outlined.DateRange, null, tint = Primary, modifier = Modifier.size(19.dp))
                 Text("Due back", Modifier.weight(1f), style = type.titleSmall)
-                Text(date(due), color = Indigo, style = type.labelLarge)
-                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Indigo, modifier = Modifier.size(18.dp))
+                Text(date(due), color = Primary, style = type.labelLarge)
+                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Primary, modifier = Modifier.size(18.dp))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -49,8 +49,11 @@ fun Publishers(
                 else Icon(Icons.Outlined.Inventory2, "Archived publishers")
             }
         }
-        if (!archived) FilledTonalIconButton(onClick = { edit = 0 }) {
-            Icon(Icons.Outlined.PersonAdd, "Add publisher")
+        if (!archived) {
+            FilledTonalIconButton(onClick = { edit = 0 }) {
+                Icon(Icons.Outlined.PersonAdd, "Add publisher")
+            }
+            PublisherFiles(ui, model)
         }
     }
     Column(Modifier.fillMaxSize()
@@ -131,8 +134,8 @@ internal fun PublisherBadge(name: String) {
     val initials = remember(name) {
         name.split(spaces, limit = 3).take(2).joinToString("") { it.take(1) }.uppercase()
     }
-    Box(Modifier.size(Compact.badge).background(Lilac, CircleShape), contentAlignment = Alignment.Center) {
-        Text(initials, color = Indigo, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+    Box(Modifier.size(Compact.badge).background(PrimaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+        Text(initials, color = Primary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
     }
 }
 

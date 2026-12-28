@@ -37,9 +37,9 @@ See the [publisher and map verification notes](docs/reviews/2026-12-23/publisher
 
 ## Compact controls
 
-On a phone, tap the territory count to collapse or expand the summary. **Full map** hides the header, chips, summary and navigation. **Restore controls** or Back brings them back at the same location. The three-dot menu switches between System, Light and Dark. Wider windows use a navigation rail. The largest layouts add a side panel and zoom buttons.
+On a phone, tap the territory count to collapse or expand the summary. **Full map** hides the header, chips, summary and navigation. **Restore controls** or Back brings them back at the same location. The three-dot menu on Territories switches between System, Light and Dark. Wider windows use a navigation rail. The largest layouts add a side panel and zoom buttons.
 
-**Publishers → Available** filters the search results. Tap a publisher to see their current territory and returned assignments together. Filter past assignments by start date, open a territory on the map, or assign an available territory with that publisher preselected. Returns and permanent deletions require confirmation. Delete unused publishers or archive people with history. Room migration 1 → 2 adds an archive flag. Migration 2 → 3 links publishers to shared assignments and preserves existing history and walking starts. On **Dashboard**, tap a count or a zone to see matching territories. **Reports** keeps the period selector and CSV download together above the history.
+**Publishers → Available** filters the search results. Tap a publisher to see their current territory and returned assignments together. Filter past assignments by start date, open a territory on the map, or assign an available territory with that publisher preselected. Returns and permanent deletions require confirmation. Delete unused publishers or archive people with history. Room migration 1 → 2 adds an archive flag. Migration 2 → 3 links publishers to shared assignments and preserves existing history and walking starts. Migration 3 → 4 adds an optional phone number. The Publishers header menu imports and exports UTF-8 text lists. Phone numbers are excluded from exports by default. On **Dashboard**, tap a count or a zone to see matching territories. **Reports** keeps the period selector and CSV download together above the history.
 
 ## Field use
 

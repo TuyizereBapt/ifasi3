@@ -4,18 +4,21 @@
     <actions xml:space="preserve">
         <action>Tap Publishers in the bottom navigation.</action>
         <action>Tap the Add publisher icon.</action>
-        <action>Verify that Save is disabled with a blank name.</action>
+        <action>Verify that Save publisher is disabled with a blank name.</action>
         <action>Tap Full name.</action>
         <action>Enter Aline Review.</action>
-        <action>Tap Save.</action>
+        <action>Tap Phone number (optional).</action>
+        <action>Enter 0780000001.</action>
+        <action>Tap Save publisher.</action>
         <action>Verify that Aline Review appears in the current list.</action>
         <action>Tap Find a publisher.</action>
         <action>Enter aline.</action>
         <action>Verify that Aline Review is a match.</action>
         <action>Tap Aline Review.</action>
-        <action>Tap the Edit name pencil beside Aline Review.</action>
+        <action>Verify the publisher sheet shows 0780000001.</action>
+        <action>Tap the Edit publisher pencil beside Aline Review.</action>
         <action>Replace the full name with Aline Updated.</action>
-        <action>Tap Save.</action>
+        <action>Tap Save changes.</action>
         <action>Verify that Aline Updated is visible without navigating away.</action>
         <action>Tap Dashboard in the bottom navigation.</action>
         <action>Verify that the summary shows 1 publisher available.</action>

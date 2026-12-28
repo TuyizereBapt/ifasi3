@@ -80,12 +80,12 @@ internal fun CompactChip(label: String, active: Boolean, dot: Color? = null, onC
     Box(Modifier.sizeIn(minWidth = Compact.touch, minHeight = Compact.touch)
         .semantics { selected = active }.clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) {
-        Surface(color = if (active) Compact.accent else Paper, shape = CircleShape, shadowElevation = 2.dp) {
+        Surface(color = if (active) Primary else Paper, shape = CircleShape, shadowElevation = 2.dp) {
             Row(Modifier.sizeIn(minWidth = 48.dp, minHeight = 32.dp).padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically) {
                 if (!active && dot != null) Box(Modifier.size(8.dp).background(dot, CircleShape))
-                Text(label, color = if (active) Color.White else Ink,
+                Text(label, color = if (active) MaterialTheme.colorScheme.onPrimary else Ink,
                     style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
             }
         }
@@ -105,9 +105,9 @@ internal fun MapTools(
             Box(Modifier.size(Compact.touch).then(stateModifier).clickable(role = Role.Button, onClick = click),
                 contentAlignment = Alignment.Center) {
                 Surface(Modifier.size(40.dp), shape = Compact.card,
-                    color = if (highlighted) Lilac else Paper, shadowElevation = 2.dp) {
+                    color = if (highlighted) PrimaryContainer else Paper, shadowElevation = 2.dp) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, label, Modifier.size(21.dp), tint = if (highlighted) Indigo else Ink)
+                        Icon(icon, label, Modifier.size(21.dp), tint = if (highlighted) Primary else Ink)
                     }
                 }
             }
@@ -212,11 +212,11 @@ internal fun TerritorySummary(
                 }
             }
             Box(
-                Modifier.size(32.dp).background(Lilac, CircleShape)
+                Modifier.size(32.dp).background(PrimaryContainer, CircleShape)
                     .semantics { contentDescription = "Show territory list" },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.KeyboardArrowUp, null, Modifier.size(20.dp), tint = Indigo)
+                Icon(Icons.Outlined.KeyboardArrowUp, null, Modifier.size(20.dp), tint = Primary)
             }
         }
     }

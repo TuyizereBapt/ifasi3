@@ -135,19 +135,88 @@ class LiveScreensTest {
 
     @Test fun newPublisherAppearsWithoutLeavingPublishers() {
         tap("Publishers")
-        compose.onNodeWithContentDescription("Add publisher").performClick()
-        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("Test publisher")
-        tap("Save")
+        action("Add publisher")
+        compose.onNodeWithText("Save publisher").assertIsNotEnabled()
+        compose.onNodeWithTag("publisherName").performTextInput("Test publisher")
+        compose.onNodeWithTag("publisherPhone").performTextInput("0780000001")
+        tap("Save publisher")
         awaitText("Test publisher")
         awaitText("1 available  ·  1 total")
         tap("Test publisher")
-        action("Edit name")
-        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextReplacement("Renamed")
-        tap("Save")
+        awaitText("0780000001")
+        action("Edit publisher")
+        compose.onNodeWithTag("publisherPhone").assertTextContains("0780000001").performTextClearance()
+        compose.onNodeWithTag("publisherName").performTextReplacement("Renamed")
+        tap("Save changes")
         awaitText("Renamed")
+        assertNull(runBlocking { db.records().people().first().single().phone })
         compose.onNodeWithText("Test publisher").assertDoesNotExist()
         tap("Dashboard")
         awaitText("1 publisher available")
+        compose.onNodeWithContentDescription("Appearance").assertDoesNotExist()
+    }
+
+    @Test fun addAnotherClearsBothFields() {
+        tap("Publishers")
+        action("Add publisher")
+        compose.onNodeWithTag("publisherName").performTextInput("First")
+        compose.onNodeWithTag("publisherPhone").performTextInput("0780000002")
+        tap("Add another after saving")
+        tap("Save publisher")
+        awaitText("1 available  ·  1 total")
+        compose.onNodeWithTag("publisherPhone").assertTextContains("")
+        tap("Add another after saving")
+        enterName("Second")
+        awaitText("2 available  ·  2 total")
+        val people = runBlocking { db.records().people().first() }
+        assertEquals(listOf("First", "Second"), people.map { it.name })
+        assertNull(people.last().phone)
+    }
+
+    @Test @SdkSuppress(minSdkVersion = 26)
+    fun publisherDocumentsUseExplicitConsentAndReview() {
+        val dao = db.records()
+        runBlocking { dao.add(Publisher(name = "Existing", phone = "0780000003")) }
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val file = java.io.File.createTempFile("publishers", ".txt", instrumentation.targetContext.cacheDir)
+        val monitor = object : Instrumentation.ActivityMonitor() {
+            override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
+                if (intent.action != Intent.ACTION_OPEN_DOCUMENT && intent.action != Intent.ACTION_CREATE_DOCUMENT) return null
+                return Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(android.net.Uri.fromFile(file)))
+            }
+        }
+        instrumentation.addMonitor(monitor)
+        try {
+            tap("Publishers")
+            awaitText("Existing")
+            compose.onNodeWithContentDescription("Appearance").assertDoesNotExist()
+            fun menu() = action("Publisher list options")
+            menu()
+            tap("Export to .txt")
+            compose.onNodeWithText("Include phone numbers").assertIsOff()
+            tap("Save .txt file")
+            compose.waitUntil(10000) { file.readText() == "Existing\n" }
+            menu()
+            tap("Export to .txt")
+            tap("Include phone numbers")
+            tap("Save .txt file")
+            compose.waitUntil(10000) { file.readText() == "Existing\t0780000003\n" }
+            file.writeText("Existing\t0780000004\nNew person\t0780000005\nNew person\t0780000005\n")
+            menu()
+            tap("Import from .txt")
+            tap("Choose .txt file")
+            awaitText("Review import")
+            awaitText("Possible duplicates")
+            compose.onNode(hasText("Existing") and isToggleable()).assertIsOff()
+            compose.onNode(hasText("New person") and isToggleable()).assertIsOn()
+            assertEquals(1, runBlocking { dao.people().first().size })
+            tap("Import 1 publisher")
+            awaitText("2 available  ·  2 total")
+            assertEquals(listOf("0780000003", "0780000005"), runBlocking { dao.people().first().map { it.phone } })
+        } finally {
+            instrumentation.removeMonitor(monitor)
+            file.delete()
+        }
     }
 
     private fun open106() {
@@ -158,8 +227,8 @@ class LiveScreensTest {
     }
 
     private fun enterName(name: String) {
-        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog() and hasAnyDescendant(hasText("Save")))).performTextInput(name)
-        tap("Save")
+        compose.onNodeWithTag("publisherName").performTextInput(name)
+        tap("Save publisher")
     }
 
     @Test fun chooseTwoPublishersAcrossSearchesAndReturnFromEitherHistory() {

@@ -92,10 +92,13 @@ internal fun PublisherAssignments(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 PublisherBadge(person.name)
                 Spacer(Modifier.width(10.dp))
-                Text(person.name, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Column(Modifier.weight(1f)) {
+                    Text(person.name, style = MaterialTheme.typography.titleLarge,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    person.phone?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodyMedium) }
+                }
                 if (!person.archived) IconButton(onClick = edit) {
-                    Icon(Icons.Outlined.Edit, "Edit name", Modifier.size(20.dp), tint = Indigo)
+                    Icon(Icons.Outlined.Edit, "Edit publisher", Modifier.size(20.dp), tint = Primary)
                 }
                 IconButton(onClick = close) { Icon(Icons.Outlined.Close, "Close publisher", tint = Muted) }
             }
@@ -176,7 +179,7 @@ private fun CurrentAssignment(
         VerticalDivider(Modifier.height(34.dp))
         Column(Modifier.weight(1f).padding(start = 20.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text("Due back", style = type.bodySmall, color = Muted)
-            Text(date(record.due), style = type.titleSmall, color = Indigo)
+            Text(date(record.due), style = type.titleSmall, color = Primary)
         }
     }
     val shared = record.publishers.size > 1
@@ -217,7 +220,7 @@ private fun HistoryHeading(period: HistoryPeriod, count: Int, select: (HistoryPe
         Row(Modifier.heightIn(min = Compact.touch), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Past assignments", style = MaterialTheme.typography.titleMedium)
-            Text(count.toString(), Modifier.background(Lilac, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
+            Text(count.toString(), Modifier.background(PrimaryContainer, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp),
                 color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelMedium)
         }
         Box {

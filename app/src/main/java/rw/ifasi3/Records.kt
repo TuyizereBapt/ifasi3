@@ -18,7 +18,8 @@ import java.time.LocalDate
 data class Publisher(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    @ColumnInfo(defaultValue = "0") val archived: Boolean = false
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+    val phone: String? = null
 )
 
 @Entity(indices = [Index("area")])
@@ -83,8 +84,9 @@ abstract class Records {
     @Query("DELETE FROM EntryPoint WHERE area=:area")
     abstract suspend fun forget(area: Int)
     @Insert abstract suspend fun add(person: Publisher): Long
-    @Query("UPDATE Publisher SET name=:name WHERE id=:id")
-    abstract suspend fun rename(id: Long, name: String): Int
+    @Insert abstract suspend fun addPublishers(people: List<Publisher>)
+    @Query("UPDATE Publisher SET name=:name, phone=:phone WHERE id=:id AND archived=0")
+    abstract suspend fun updateContact(id: Long, name: String, phone: String?): Int
 
     // Guard the write itself. A confirmation dialog can be older than the latest assignment.
     @Query("""DELETE FROM Publisher WHERE id=:id AND archived=0 AND
@@ -138,11 +140,17 @@ abstract class Records {
 }
 
 @Database(entities = [Publisher::class, AssignmentRecord::class, AssignmentPublisher::class, EntryPoint::class],
-    version = 3, exportSchema = false)
+    version = 4, exportSchema = false)
 abstract class IfasiDatabase : RoomDatabase() {
     abstract fun records(): Records
 
     companion object {
+        val publisherPhone = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE Publisher ADD COLUMN phone TEXT")
+            }
+        }
+
         val sharedAssignments = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("""CREATE TABLE AssignmentRecord (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -169,7 +177,7 @@ abstract class IfasiDatabase : RoomDatabase() {
 
 class IfasiApp : Application() {
     private val db by lazy { Room.databaseBuilder(this, IfasiDatabase::class.java, "ifasi3.db")
-        .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments).build() }
+        .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments, IfasiDatabase.publisherPhone).build() }
     val records get() = db.records()
     suspend fun atlas() = withContext(Dispatchers.IO) { Atlas.read(assets.open("kigali.tsv")) }
 }
@@ -209,6 +217,7 @@ class FieldModel(private val records: Records, loadMap: suspend () -> Atlas) : V
     }.distinctUntilChanged()
     private val errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val messages = errors.asSharedFlow()
+    internal val publisherFiles = PublisherTransfer(records, viewModelScope) { errors.tryEmit(it) }
     val failure = MutableStateFlow(false)
     val state: StateFlow<FieldState?> = flow {
         val atlas = loadMap()
@@ -231,10 +240,13 @@ class FieldModel(private val records: Records, loadMap: suspend () -> Atlas) : V
             }
         }
 
-    fun publisher(name: String, existing: Publisher?) = write("Publisher saved") {
-        require(name.isNotBlank())
-        if (existing == null) records.add(Publisher(name = name.trim()))
-        else require(records.rename(existing.id, name.trim()) == 1) { "Publisher no longer exists." }
+    suspend fun savePublisher(name: String, phone: String, existing: Publisher?) {
+        val contact = publisherContact(name, phone)
+        if (existing == null) records.add(contact)
+        else require(records.updateContact(existing.id, contact.name, contact.phone) == 1) {
+            "Publisher changed. Reopen their details."
+        }
+        errors.tryEmit("Publisher saved")
     }
 
     fun deleteAssignment(expected: Assignment) = write("Assignment deleted") {

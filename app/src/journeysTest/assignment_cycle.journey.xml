@@ -12,7 +12,7 @@
         <action>Tap + Add publisher.</action>
         <action>Tap Full name.</action>
         <action>Enter Aline Review.</action>
-        <action>Tap Save.</action>
+        <action>Tap Save publisher.</action>
         <action>Verify that Aline Review appears in the picker.</action>
         <action>Tap Aline Review.</action>
         <action>Tap Due back.</action>
@@ -37,7 +37,7 @@
         <action>Tap + Add publisher.</action>
         <action>Tap Full name.</action>
         <action>Enter Bosco Review.</action>
-        <action>Tap Save.</action>
+        <action>Tap Save publisher.</action>
         <action>Tap the checkbox for Bosco Review.</action>
         <action>Verify that the selection count reads 2 selected.</action>
         <action>Verify that Confirm is enabled.</action>

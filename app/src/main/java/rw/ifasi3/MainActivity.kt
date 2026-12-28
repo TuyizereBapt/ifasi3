@@ -185,12 +185,12 @@ private fun CompactTabs(active: Tab, select: (Tab) -> Unit) {
         Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
             Tab.entries.forEach { tab ->
                 val chosen = tab == active
-                val tint = if (chosen) Indigo else Muted
+                val tint = if (chosen) Primary else Muted
                 Column(Modifier.weight(1f).heightIn(min = 63.dp).selectable(
                     selected = chosen, role = Role.Tab, onClick = { select(tab) }
                 ).padding(vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
-                    Box(Modifier.size(48.dp, 30.dp).background(if (chosen) Lilac else Paper, CircleShape),
+                    Box(Modifier.size(48.dp, 30.dp).background(if (chosen) PrimaryContainer else Paper, CircleShape),
                         contentAlignment = Alignment.Center) {
                         Icon(tab.icon, null, Modifier.size(21.dp), tint = tint)
                     }
@@ -216,7 +216,6 @@ fun Heading(title: String, caption: String, action: @Composable () -> Unit = {})
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             action()
-            AppearanceButton()
         }
         HorizontalDivider()
     }

@@ -33,7 +33,7 @@ internal fun LayerPicker(current: MapLayer, dismiss: () -> Unit, external: (MapL
                         MapLayer.Offline -> Icons.Outlined.Map
                         MapLayer.Roads -> Icons.Outlined.AddRoad
                         MapLayer.Satellite -> Icons.Outlined.SatelliteAlt
-                    }, null, tint = if (current == layer) Indigo else Muted)
+                    }, null, tint = if (current == layer) Primary else Muted)
                     Column(Modifier.weight(1f)) {
                         Text(layer.title, style = MaterialTheme.typography.titleSmall)
                         Text(layer.description, style = MaterialTheme.typography.bodySmall, color = Muted)

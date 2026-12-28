@@ -106,7 +106,7 @@ fun MapScreen(
     val guidance: @Composable () -> Unit = {
         if (fix != null) {
             val guidance = ui.atlas.guidance(fix, area, entry?.point())
-            Text("${guidance.message}  ·  GPS ±${fix.accuracy.roundToInt()} m",fontSize=13.sp,color=Indigo)
+            Text("${guidance.message}  ·  GPS ±${fix.accuracy.roundToInt()} m",fontSize=13.sp,color=Primary)
             guidance.metresToStart?.let { Text("$it m to start in a straight line",fontSize=13.sp) }
         } else if (tracking) {
             Text("Finding your position…", fontSize = 13.sp, color = Muted)
@@ -352,7 +352,7 @@ private fun Detail(
                     Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                     StatusPill(ui.status(id))
                     IconButton(onClick = zoom) {
-                        Icon(Icons.Outlined.CenterFocusStrong, "Zoom to territory", tint = Indigo)
+                        Icon(Icons.Outlined.CenterFocusStrong, "Zoom to territory", tint = Primary)
                     }
                 }
                 Text(ui.holderNames(id) ?: "Available for assignment", color = Muted)
