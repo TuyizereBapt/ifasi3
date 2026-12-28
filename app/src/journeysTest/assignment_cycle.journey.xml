@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Assign, hand over and release territory 106">
+    <description>Use a fresh disposable test installation with no publishers or assignments. Begin on the All overview. This flow writes two publisher and two assignment records.</description>
+    <actions xml:space="preserve">
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Tap the Number, zone or publisher field.</action>
+        <action>Enter 106.</action>
+        <action>Tap the result numbered 106.</action>
+        <action>Tap Details.</action>
+        <action>Tap Assign territory.</action>
+        <action>Verify that Confirm is disabled.</action>
+        <action>Tap + Add publisher.</action>
+        <action>Tap Full name.</action>
+        <action>Enter Aline Review.</action>
+        <action>Tap Save.</action>
+        <action>Verify that Aline Review appears in the picker.</action>
+        <action>Tap Aline Review.</action>
+        <action>Tap Due back.</action>
+        <action>Select tomorrow in the date picker, moving to the next month if necessary.</action>
+        <action>Tap Set date.</action>
+        <action>Tap Confirm.</action>
+        <action>Verify that Aline Review and Due soon are visible.</action>
+        <action>Tap Dashboard in the bottom navigation.</action>
+        <action>Tap Aline Review under Needs attention.</action>
+        <action>Verify that Territory 106 and its highlighted boundary are in view.</action>
+        <action>Press Android Back.</action>
+        <action>Verify that Dashboard is visible.</action>
+        <action>Tap Publishers in the bottom navigation.</action>
+        <action>Tap Aline Review.</action>
+        <action>Tap View territory.</action>
+        <action>Verify that Territory 106 is shown with its badge and boundary in view.</action>
+        <action>Tap Details.</action>
+        <action>Tap Reassign.</action>
+        <action>Verify that Aline Review is labeled Current holder.</action>
+        <action>Tap the checkbox for Aline Review.</action>
+        <action>Verify that Confirm is disabled while the group is unchanged.</action>
+        <action>Tap + Add publisher.</action>
+        <action>Tap Full name.</action>
+        <action>Enter Bosco Review.</action>
+        <action>Tap Save.</action>
+        <action>Tap the checkbox for Bosco Review.</action>
+        <action>Verify that the selection count reads 2 selected.</action>
+        <action>Verify that Confirm is enabled.</action>
+        <action>Tap Remove Aline Review on the selected name chip.</action>
+        <action>Verify that the selection count reads 1 selected.</action>
+        <action>Tap Confirm.</action>
+        <action>Verify that Bosco Review is shown as the current holder.</action>
+        <action>Tap Details.</action>
+        <action>Tap Release.</action>
+        <action>Tap Cancel.</action>
+        <action>Verify that Reassign remains visible.</action>
+        <action>Tap Release.</action>
+        <action>Tap Release in the confirmation dialog.</action>
+        <action>Verify that the map shows Available.</action>
+        <action>Tap Details.</action>
+        <action>Verify that Assign territory and two returned history entries are visible.</action>
+    </actions>
+</journey>

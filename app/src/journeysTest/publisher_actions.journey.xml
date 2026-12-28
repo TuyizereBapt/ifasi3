@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Browse assignments and manage publishers">
+    <description>Use a disposable installation with at least 70 synthetic publishers, including one with an open assignment, one with a returned assignment and one without history.</description>
+    <actions xml:space="preserve">
+        <action>Open Publishers.</action>
+        <action>Swipe up and down through the list several times.</action>
+        <action>Verify the search header stays in place and rows remain visible.</action>
+        <action>Search for a publisher holding a territory alone.</action>
+        <action>Tap their name.</action>
+        <action>Verify that the current territory, dates, Release and View territory are visible.</action>
+        <action>Tap Release.</action>
+        <action>Tap Cancel.</action>
+        <action>Verify the assignment remains open.</action>
+        <action>Tap Release.</action>
+        <action>Confirm the return by tapping Release.</action>
+        <action>Verify that No current territory and Assign territory appear above Past assignments.</action>
+        <action>Tap All time.</action>
+        <action>Choose 6 months.</action>
+        <action>Verify that the filter reads 6 months.</action>
+        <action>Open the date filter again.</action>
+        <action>Choose All time.</action>
+        <action>Verify the returned territory appears in Past assignments.</action>
+        <action>Open Publisher options beside Available.</action>
+        <action>Tap Archive publisher.</action>
+        <action>Confirm Archive.</action>
+        <action>Verify the publisher leaves the active list.</action>
+        <action>Open Archived publishers.</action>
+        <action>Tap the same publisher.</action>
+        <action>Verify their returned territory still appears in Past assignments.</action>
+        <action>Tap Restore publisher.</action>
+        <action>Open Active publishers.</action>
+        <action>Open the three-dot menu for a publisher with no history.</action>
+        <action>Choose Delete publisher.</action>
+        <action>Tap Cancel.</action>
+        <action>Verify that publisher is still visible.</action>
+        <action>Open the same publisher’s menu.</action>
+        <action>Choose Delete publisher.</action>
+        <action>Confirm Delete.</action>
+        <action>Verify only the selected publisher has been removed.</action>
+    </actions>
+</journey>

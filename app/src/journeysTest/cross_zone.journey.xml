@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Search globally and widen a local search">
+    <description>Start on the fitted All overview. Use the territory number to choose a result even if a publisher name is shown.</description>
+    <actions xml:space="preserve">
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Tap the Number, zone or publisher field.</action>
+        <action>Enter 106.</action>
+        <action>Tap the result numbered 106.</action>
+        <action>Verify that Territory 106 and Kanombe 2 are displayed.</action>
+        <action>Tap Search territories.</action>
+        <action>Verify that All zones and All statuses are displayed.</action>
+        <action>Tap the Number, zone or publisher field.</action>
+        <action>Enter 26.</action>
+        <action>Tap the result numbered 26.</action>
+        <action>Verify that Territory 26 and Bibare 2 are displayed.</action>
+        <action>Tap Back to zone.</action>
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Tap the Number, zone or publisher field.</action>
+        <action>Enter 106.</action>
+        <action>Verify that there are no matches in Bibare 2 and that Search all zones is available.</action>
+        <action>Tap Search all zones.</action>
+        <action>Verify that 106 remains in the search field and that the result belongs to Kanombe 2.</action>
+        <action>Tap the result numbered 106.</action>
+        <action>Verify that Territory 106 is visible.</action>
+    </actions>
+</journey>

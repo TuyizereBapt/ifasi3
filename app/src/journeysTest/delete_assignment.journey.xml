@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Delete an individual assignment after confirmation">
+    <description>Use a disposable installation with two synthetic publishers. Territory 106 has a saved walking start and a returned record for Previous holder followed by an open assignment to Next holder. Start in Publishers.</description>
+    <actions xml:space="preserve">
+        <action>Tap Previous holder.</action>
+        <action>Open the three-dot menu beside territory 106 in Past assignments.</action>
+        <action>Tap Delete assignment.</action>
+        <action>Check the publisher, territory, start and return dates and the permanent deletion warning.</action>
+        <action>Tap Cancel.</action>
+        <action>Verify the returned entry is still present.</action>
+        <action>Open the three-dot menu beside territory 106.</action>
+        <action>Tap Delete assignment.</action>
+        <action>Confirm Delete assignment.</action>
+        <action>Verify No assignments yet is visible.</action>
+        <action>Tap Close publisher.</action>
+        <action>Open Reports.</action>
+        <action>Verify Next holder still has territory 106.</action>
+        <action>Open Publishers.</action>
+        <action>Tap Next holder.</action>
+        <action>Open the three-dot menu beside territory 106 on the current assignment.</action>
+        <action>Tap Delete assignment.</action>
+        <action>Verify the prompt explains how deleting the current assignment frees the territory.</action>
+        <action>Confirm Delete assignment.</action>
+        <action>Tap Close publisher.</action>
+        <action>Verify both publishers are available.</action>
+        <action>Open Reports.</action>
+        <action>Verify that neither assignment remains.</action>
+        <action>Open Territories.</action>
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Search for 106.</action>
+        <action>Tap territory 106.</action>
+        <action>Verify that Navigate is available.</action>
+    </actions>
+</journey>

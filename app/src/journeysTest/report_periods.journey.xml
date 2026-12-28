@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Check history links and report periods">
+    <description>Begin on the All overview in the same isolated installation after the assignment cycle. Both test assignments began today and were returned.</description>
+    <actions xml:space="preserve">
+        <action>Tap Reports in the bottom navigation.</action>
+        <action>Verify that there are 2 assignment records and that both show a return date.</action>
+        <action>Tap the record for Aline Review.</action>
+        <action>Verify that the map frames Territory 106 in Kanombe 2.</action>
+        <action>Press Android Back.</action>
+        <action>Verify that Reports is visible.</action>
+        <action>Tap 6 mo.</action>
+        <action>Verify that both test records are visible.</action>
+        <action>Tap 12 mo.</action>
+        <action>Verify that both test records are visible.</action>
+        <action>Tap 4 mo.</action>
+        <action>Verify that both test records are visible.</action>
+        <action>Tap Export CSV.</action>
+        <action>Verify that the Android document picker offers a CSV filename beginning with Ifasi3-.</action>
+        <action>Press Android Back.</action>
+        <action>Verify that Reports is visible with two records.</action>
+    </actions>
+</journey>

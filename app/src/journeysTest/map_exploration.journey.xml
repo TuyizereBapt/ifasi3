@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Inspect a numbered territory without losing the zone">
+    <description>Start on the fitted Ifasi 3 overview in portrait with All selected. Use the numbered map badge, not a list item. This journey reads existing records.</description>
+    <actions xml:space="preserve">
+        <action>Verify that Ifasi 3 and 146 territories are visible.</action>
+        <action>Tap the Bibare 1 chip above the map.</action>
+        <action>Verify that Bibare 1 shows 25 territories and that badges 3 and 17 are visible separately.</action>
+        <action>Tap the lower half of the 3 badge once.</action>
+        <action>Verify that the zone still shows 25 territories and no details sheet is open.</action>
+        <action>Touch and hold the lower half of the 3 badge.</action>
+        <action>Verify that the details sheet shows Bibare 1 / 3, Walking start and History.</action>
+        <action>Press Android Back.</action>
+        <action>Verify that the Bibare 1 zone remains visible with 25 territories.</action>
+        <action>Tap the All chip above the map.</action>
+        <action>Verify that the map shows 146 territories.</action>
+    </actions>
+</journey>

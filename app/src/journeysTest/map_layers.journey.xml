@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Switch between the Kigali basemaps">
+    <description>Start on All in the installed Ifasi 3 app with an authorized Google Maps key, Play services and working internet. Keep all publisher and assignment data unchanged.</description>
+    <actions xml:space="preserve">
+        <action>Verify the overview shows 146 territories and the Map layers control.</action>
+        <action>Tap Map layers.</action>
+        <action>Verify the picker offers Offline, Google roads and Satellite.</action>
+        <action>Tap Google roads and wait for the map to load.</action>
+        <action>Verify Google street tiles, place labels and all seven colored territory zones are visible together.</action>
+        <action>Tap Map layers.</action>
+        <action>Verify the layer picker opens again.</action>
+        <action>Tap Satellite and wait for the imagery to load.</action>
+        <action>Verify satellite imagery appears with labels, Google attribution and the seven zone overlays.</action>
+        <action>Tap Map layers.</action>
+        <action>Verify Offline is available.</action>
+        <action>Tap Offline.</action>
+        <action>Verify the bundled street map shows 146 territories.</action>
+    </actions>
+</journey>

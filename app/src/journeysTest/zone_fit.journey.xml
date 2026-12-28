@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Explore the map and focus a zone">
+    <description>Start on the fitted All overview in portrait. Use the Bibare 1 label drawn on the map, below the chips.</description>
+    <actions xml:space="preserve">
+        <action>Tap the Bibare 1 label in the map.</action>
+        <action>Verify that the overview still shows 146 territories and no zone sheet.</action>
+        <action>Touch and hold the Bibare 1 label in the map.</action>
+        <action>Verify that Bibare 1 opens directly with 25 territories.</action>
+        <action>Drag the middle of the map toward the right edge.</action>
+        <action>Verify that the map has moved and no territory is selected.</action>
+        <action>Tap Fit map.</action>
+        <action>Verify that the Bibare 1 outline is back in view with badges 3 and 17.</action>
+        <action>Tap Back to overview.</action>
+        <action>Verify that 146 territories are shown.</action>
+    </actions>
+</journey>

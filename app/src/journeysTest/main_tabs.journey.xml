@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Visit each main destination">
+    <description>Start on the Ifasi 3 map with All selected. Use the bottom navigation on a phone. No records are required.</description>
+    <actions xml:space="preserve">
+        <action>Verify that the map shows 146 territories.</action>
+        <action>Tap Publishers in the bottom navigation.</action>
+        <action>Verify that Find a publisher and the Add publisher control are visible.</action>
+        <action>Tap Dashboard in the bottom navigation.</action>
+        <action>Verify that Dashboard shows Kigali and counts for Available, Assigned, Due soon and Overdue.</action>
+        <action>Tap Reports in the bottom navigation.</action>
+        <action>Verify that Reports offers 4 mo, 6 mo and 12 mo.</action>
+        <action>Tap Territories in the bottom navigation.</action>
+        <action>Verify that Ifasi 3 shows 146 territories.</action>
+    </actions>
+</journey>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Cancel the location prompt and keep exploring">
+    <description>Begin on the All overview in an emulator where Ifasi has not been granted location access. No real GPS fix is needed.</description>
+    <actions xml:space="preserve">
+        <action>Tap Toggle my location.</action>
+        <action>Verify that Show my location explains that the position is not saved.</action>
+        <action>Tap Cancel.</action>
+        <action>Verify that the 146-territory overview remains usable.</action>
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Verify that All zones and All statuses are visible.</action>
+    </actions>
+</journey>

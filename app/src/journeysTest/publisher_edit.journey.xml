@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Add, search for and rename a publisher">
+    <description>Use a disposable test installation with an empty publisher list. Begin on the All overview. The edited test publisher remains in the installation.</description>
+    <actions xml:space="preserve">
+        <action>Tap Publishers in the bottom navigation.</action>
+        <action>Tap the Add publisher icon.</action>
+        <action>Verify that Save is disabled with a blank name.</action>
+        <action>Tap Full name.</action>
+        <action>Enter Aline Review.</action>
+        <action>Tap Save.</action>
+        <action>Verify that Aline Review appears in the current list.</action>
+        <action>Tap Find a publisher.</action>
+        <action>Enter aline.</action>
+        <action>Verify that Aline Review is a match.</action>
+        <action>Tap Aline Review.</action>
+        <action>Tap the Edit name pencil beside Aline Review.</action>
+        <action>Replace the full name with Aline Updated.</action>
+        <action>Tap Save.</action>
+        <action>Verify that Aline Updated is visible without navigating away.</action>
+        <action>Tap Dashboard in the bottom navigation.</action>
+        <action>Verify that the summary shows 1 publisher available.</action>
+        <action>Tap Publishers in the bottom navigation.</action>
+        <action>Verify that the query aline and Aline Updated remain visible.</action>
+    </actions>
+</journey>

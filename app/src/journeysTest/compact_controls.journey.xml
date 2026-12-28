@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Make room for the map and restore the same zone">
+    <description>Start on a portrait phone with All selected and the bottom summary sheet visible. These steps leave records and preferences unchanged.</description>
+    <actions xml:space="preserve">
+        <action>Tap the Bibare 1 chip.</action>
+        <action>Verify that 25 territories and the status strip are visible.</action>
+        <action>Tap the bottom summary bar to expand the territory list.</action>
+        <action>Verify that the Bibare 1 territory list opens with Search all zones available.</action>
+        <action>Press Android Back to close the territory list.</action>
+        <action>Tap Full map.</action>
+        <action>Verify that Restore controls and Fit map remain visible, with the search header, summary bar and bottom tabs hidden.</action>
+        <action>Press Android Back.</action>
+        <action>Verify that the Bibare 1 map, 25 territories and four tabs are visible.</action>
+        <action>Tap Full map, then tap Restore controls.</action>
+        <action>Verify that the same zone and summary bar are visible.</action>
+        <action>Tap All.</action>
+        <action>Verify that 146 territories is visible.</action>
+    </actions>
+</journey>

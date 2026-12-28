@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Validate, move and clear a walking start">
+    <description>Use an isolated test installation with no saved walking start in 106. Begin on the All overview. These are synthetic pin placements only. Do not start external directions.</description>
+    <actions xml:space="preserve">
+        <action>Tap the bottom summary bar to open the territory list.</action>
+        <action>Tap the Number, zone or publisher field.</action>
+        <action>Enter 106.</action>
+        <action>Tap the result numbered 106.</action>
+        <action>Tap Set start.</action>
+        <action>Tap inside adjacent territory 105 near the center of the map.</action>
+        <action>Verify that Save start is disabled.</action>
+        <action>Tap inside the highlighted territory at the center of badge 106.</action>
+        <action>Verify that Save start is enabled.</action>
+        <action>Tap Save start.</action>
+        <action>Verify that Navigate and the red pin appear without changing tabs.</action>
+        <action>Tap Details.</action>
+        <action>Tap Move start.</action>
+        <action>Tap another point inside the highlighted section north of the first pin.</action>
+        <action>Tap Save start.</action>
+        <action>Verify that the pin moved north and Navigate is available.</action>
+        <action>Tap Details.</action>
+        <action>Tap Clear start.</action>
+        <action>Verify that Set on map is visible and Move start is absent.</action>
+        <action>Dismiss the details sheet.</action>
+        <action>Verify that Set start is available and that the red pin and Navigate are absent.</action>
+    </actions>
+</journey>
