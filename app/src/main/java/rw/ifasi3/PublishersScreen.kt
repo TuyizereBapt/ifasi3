@@ -17,9 +17,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.text.BreakIterator
 
 private val spaces = Regex("\\s+")
 
@@ -139,6 +143,17 @@ internal fun PublisherBadge(name: String) {
     }
 }
 
+internal fun publisherDetailsPreview(details: String?): String? {
+    val line = details?.trim()?.replace(spaces, " ")?.takeIf { it.isNotEmpty() } ?: return null
+    if (line.length <= 50) return line
+
+    // Keep the ellipsis inside the limit without splitting a character.
+    val characters = BreakIterator.getCharacterInstance().apply { setText(line) }
+    val end = characters.next(49)
+    if (end == BreakIterator.DONE || end == line.length || characters.next() == line.length) return line
+    return line.substring(0, end).trimEnd() + "…"
+}
+
 @Composable
 private fun PublisherRow(
     person: Publisher, current: Assignment?, count: Int, today: Long,
@@ -156,11 +171,24 @@ private fun PublisherRow(
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PublisherBadge(person.name)
                 Column(Modifier.weight(1f)) {
-                    Text(person.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-                    Text(subtitle, color = Muted, style = MaterialTheme.typography.bodySmall, maxLines = 2,
-                        overflow = TextOverflow.Ellipsis)
+                    val preview = remember(person.otherDetails) { publisherDetailsPreview(person.otherDetails) }
+                    val secondary = MaterialTheme.typography.bodySmall
+                    val muted = Muted
+                    Text(buildAnnotatedString {
+                        append(person.name)
+                        if (preview != null) {
+                            withStyle(SpanStyle(color = muted, fontSize = secondary.fontSize, fontWeight = FontWeight.Normal)) {
+                                append("  ·  ")
+                                append(preview)
+                            }
+                        }
+                    }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(subtitle, Modifier.weight(1f), color = muted, style = secondary)
+                        if (!person.archived) StatusPill(current.status(today))
+                    }
                 }
-                if (!person.archived) StatusPill(current.status(today))
             }
             Box {
                 IconButton(onClick = { menu = true }) {

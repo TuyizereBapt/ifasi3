@@ -133,52 +133,136 @@ class LiveScreensTest {
         awaitText("History filter")
     }
 
+    @Test fun compactPublisherFieldsGrowAndKeepSaveReachable() {
+        compose.runOnIdle {
+            window = DpSize(320.dp, 568.dp)
+            scale = 1.3f
+        }
+        tap("Publishers")
+        action("Add publisher")
+        val name = compose.onNodeWithTag("publisherName")
+        val phone = compose.onNodeWithTag("publisherPhone")
+        val notes = compose.onNodeWithTag("publisherOtherDetails")
+        for (field in listOf(name, phone, notes)) field.assertHeightIsAtLeast(48.dp)
+        fun detailsHeight() = notes.getUnclippedBoundsInRoot().let { it.bottom - it.top }
+        val initialHeight = detailsHeight()
+        name.performTextInput("Small screen")
+        name.performImeAction()
+        phone.assertIsFocused().performImeAction()
+        notes.assertIsFocused()
+        val lines = (1..7).joinToString("\n") { "Line $it" }
+        notes.performTextInput(lines)
+        assertTrue(detailsHeight() > initialHeight)
+        compose.onNodeWithText("Save publisher").assertIsDisplayed().performClick()
+        awaitText("Small screen  ·  " + lines.replace('\n', ' '))
+        assertEquals(lines, runBlocking { db.records().people().first().single().otherDetails })
+    }
+
     @Test fun newPublisherAppearsWithoutLeavingPublishers() {
         tap("Publishers")
         action("Add publisher")
         compose.onNodeWithText("Save publisher").assertIsNotEnabled()
         compose.onNodeWithTag("publisherName").performTextInput("Test publisher")
         compose.onNodeWithTag("publisherPhone").performTextInput("0780000001")
+        val details = "Prefers mornings\nAvailable on Saturdays"
+        compose.onNodeWithTag("publisherOtherDetails").performTextInput(details)
         tap("Save publisher")
-        awaitText("Test publisher")
+        val row = "Test publisher  ·  Prefers mornings Available on Saturdays"
+        awaitText(row)
         awaitText("1 available  ·  1 total")
-        tap("Test publisher")
+        compose.onNodeWithText("0780000001").assertDoesNotExist()
+        compose.onNodeWithText(details).assertDoesNotExist()
+        tap(row)
         awaitText("0780000001")
+        awaitText("Other details")
+        val fullDetails = compose.onNode(hasText(details) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        assertTrue(fullDetails.getUnclippedBoundsInRoot().bottom <=
+            compose.onNodeWithText("No assignments yet").getUnclippedBoundsInRoot().top)
         action("Edit publisher")
         compose.onNodeWithTag("publisherPhone").assertTextContains("0780000001").performTextClearance()
+        compose.onNodeWithTag("publisherOtherDetails").assertTextContains(details).performTextClearance()
         compose.onNodeWithTag("publisherName").performTextReplacement("Renamed")
         tap("Save changes")
         awaitText("Renamed")
-        assertNull(runBlocking { db.records().people().first().single().phone })
-        compose.onNodeWithText("Test publisher").assertDoesNotExist()
+        val renamed = runBlocking { db.records().people().first().single() }
+        assertNull(renamed.phone)
+        assertNull(renamed.otherDetails)
+        compose.onNodeWithText(details).assertDoesNotExist()
+        compose.onNodeWithText(row).assertDoesNotExist()
         tap("Dashboard")
         awaitText("1 publisher available")
         compose.onNodeWithContentDescription("Appearance").assertDoesNotExist()
     }
 
-    @Test fun addAnotherClearsBothFields() {
+    @Test fun addAnotherClearsAllPublisherFields() {
         tap("Publishers")
         action("Add publisher")
         compose.onNodeWithTag("publisherName").performTextInput("First")
         compose.onNodeWithTag("publisherPhone").performTextInput("0780000002")
+        compose.onNodeWithTag("publisherOtherDetails").performTextInput("First only")
         tap("Add another after saving")
         tap("Save publisher")
         awaitText("1 available  ·  1 total")
         compose.onNodeWithTag("publisherPhone").assertTextContains("")
+        compose.onNodeWithTag("publisherOtherDetails").assertTextContains("")
         tap("Add another after saving")
         enterName("Second")
         awaitText("2 available  ·  2 total")
         val people = runBlocking { db.records().people().first() }
         assertEquals(listOf("First", "Second"), people.map { it.name })
         assertNull(people.last().phone)
+        assertEquals("First only", people.first().otherDetails)
+        assertNull(people.last().otherDetails)
+    }
+
+    @Test fun publisherImportRechecksNamesAtSaveAndKeepsArchivedRecords() = runBlocking {
+        val records = db.records()
+        val archived = Publisher(name = "Former", archived = true, otherDetails = "Keep")
+        records.add(archived)
+        val csv = "Name,Phone number,Other details\nFORMER,,Changed\nAlice Keza,0780,New\nBosco,,\n"
+        val review = readPublisherList(csv.byteInputStream(), records.publisherNames())
+        assertEquals(1, review.duplicates)
+        val existing = Publisher(name = "Alice  KEZA", phone = "0123", otherDetails = "Original")
+        records.add(existing)
+        assertEquals(1, records.importPublishers(review.newPeople))
+        assertEquals(0, records.importPublishers(review.newPeople))
+        assertEquals(listOf(existing, Publisher(name = "Bosco"), archived),
+            records.people().first().map { it.copy(id = 0L) })
+    }
+
+    @Test fun publisherFileRoundTripKeepsBothFields() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val file = java.io.File.createTempFile("contacts", ".csv", context.cacheDir)
+        val uri = android.net.Uri.fromFile(file)
+        val transfer = PublisherTransfer(db.records(), this) {}
+        val contacts = listOf(
+            Publisher(name = "Aline", phone = "0780000001", otherDetails = "Morning\nCall first"),
+            Publisher(name = "Bosco", otherDetails = "Weekends"),
+            Publisher(name = "Chantal", phone = "0780000002")
+        )
+        suspend fun result() = transfer.step.first { it !is FileStep.Busy }
+        try {
+            transfer.show(FileStep.Export(contacts))
+            transfer.export(context.contentResolver, uri)
+            assertNull(result())
+            transfer.show(FileStep.Choose)
+            transfer.read(context.contentResolver, uri)
+            val review = result() as FileStep.Review
+            assertEquals(contacts, review.selected.toList())
+            transfer.confirm()
+            assertNull(result())
+            assertEquals(contacts, db.records().people().first().map { it.copy(id = 0L) })
+        } finally {
+            file.delete()
+        }
     }
 
     @Test @SdkSuppress(minSdkVersion = 26)
-    fun publisherDocumentsUseExplicitConsentAndReview() {
+    fun publisherDocumentsPreviewSelectedFieldsAndReviewImport() {
         val dao = db.records()
-        runBlocking { dao.add(Publisher(name = "Existing", phone = "0780000003")) }
+        runBlocking { dao.add(Publisher(name = "Existing", phone = "0780000003", otherDetails = "Call first\nWeekends")) }
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val file = java.io.File.createTempFile("publishers", ".txt", instrumentation.targetContext.cacheDir)
+        val file = java.io.File.createTempFile("publishers", ".csv", instrumentation.targetContext.cacheDir)
         val monitor = object : Instrumentation.ActivityMonitor() {
             override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult? {
                 if (intent.action != Intent.ACTION_OPEN_DOCUMENT && intent.action != Intent.ACTION_CREATE_DOCUMENT) return null
@@ -188,31 +272,43 @@ class LiveScreensTest {
         instrumentation.addMonitor(monitor)
         try {
             tap("Publishers")
-            awaitText("Existing")
+            awaitText("Existing  ·  Call first Weekends")
             compose.onNodeWithContentDescription("Appearance").assertDoesNotExist()
             fun menu() = action("Publisher list options")
+            fun export(phones: Boolean, details: Boolean, expected: String) {
+                menu()
+                tap("Export to CSV")
+                compose.onNodeWithText("Include phone numbers").assertIsOn()
+                compose.onNodeWithText("Include other details").assertIsOn()
+                if (!phones) tap("Include phone numbers")
+                if (!details) tap("Include other details")
+                val preview = "Name,Phone number,Other details\n$expected"
+                compose.onNodeWithText(preview).assertIsDisplayed()
+                tap("Save CSV file")
+                compose.waitUntil(10000) { file.readText() == preview + "\n" }
+            }
+            export(false, false, "Existing,,")
+            export(true, false, "Existing,0780000003,")
+            export(false, true, "Existing,,\"Call first\nWeekends\"")
+            export(true, true, "Existing,0780000003,\"Call first\nWeekends\"")
+            file.writeText("Name,Phone number,Other details\nExisting,0780000004,Review me\n" +
+                "New person,0780000005,\"Morning\nVisits\"\nNEW   PERSON,,Ignored\nNo phone,,Saturdays\n")
             menu()
-            tap("Export to .txt")
-            compose.onNodeWithText("Include phone numbers").assertIsOff()
-            tap("Save .txt file")
-            compose.waitUntil(10000) { file.readText() == "Existing\n" }
-            menu()
-            tap("Export to .txt")
-            tap("Include phone numbers")
-            tap("Save .txt file")
-            compose.waitUntil(10000) { file.readText() == "Existing\t0780000003\n" }
-            file.writeText("Existing\t0780000004\nNew person\t0780000005\nNew person\t0780000005\n")
-            menu()
-            tap("Import from .txt")
-            tap("Choose .txt file")
+            tap("Import from CSV")
+            tap("Choose CSV file")
             awaitText("Review import")
-            awaitText("Possible duplicates")
-            compose.onNode(hasText("Existing") and isToggleable()).assertIsOff()
-            compose.onNode(hasText("New person") and isToggleable()).assertIsOn()
+            awaitText("2 new · 2 duplicates skipped")
+            compose.onNode(hasText("Existing") and isToggleable()).assertDoesNotExist()
+            compose.onNodeWithText("Ignored").assertDoesNotExist()
+            compose.onNode(hasText("New person") and hasText("0780000005") and
+                hasText("Morning\nVisits") and isToggleable()).assertIsOn()
+            compose.onNode(hasText("No phone") and hasText("Saturdays") and isToggleable()).assertIsOn()
             assertEquals(1, runBlocking { dao.people().first().size })
-            tap("Import 1 publisher")
-            awaitText("2 available  ·  2 total")
-            assertEquals(listOf("0780000003", "0780000005"), runBlocking { dao.people().first().map { it.phone } })
+            tap("Import 2 publishers")
+            awaitText("3 available  ·  3 total")
+            val people = runBlocking { dao.people().first() }
+            assertEquals(listOf("0780000003", "0780000005", null), people.map { it.phone })
+            assertEquals(listOf("Call first\nWeekends", "Morning\nVisits", "Saturdays"), people.map { it.otherDetails })
         } finally {
             instrumentation.removeMonitor(monitor)
             file.delete()

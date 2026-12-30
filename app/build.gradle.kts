@@ -64,6 +64,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling:1.10.5")
     implementation("androidx.navigation3:navigation3-ui:1.0.1")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.4.0")
+    implementation("org.apache.commons:commons-csv:1.10.0")
     implementation("androidx.room:room-runtime:2.7.2")
     implementation("androidx.room:room-ktx:2.7.2")
     ksp("androidx.room:room-compiler:2.7.2")

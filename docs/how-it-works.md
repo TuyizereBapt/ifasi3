@@ -64,12 +64,12 @@ Tap the location button above **Fit map** and allow location access. The blue do
 
 ## Assign a territory
 
-1. Open **Publishers**, tap **Add publisher**, enter a name and optionally a phone number, then tap **Save publisher**. Select **Add another after saving** to keep entering publishers. You can also add someone while making an assignment.
+1. Open **Publishers**, tap **Add publisher**, enter a name and optionally fill in **Phone number** and **Other details**, then tap **Save publisher**. Select **Add another after saving** to keep entering publishers. You can also add someone while making an assignment.
 2. Hold a territory and choose **Assign territory**. You can also tap **Details** on an already selected territory.
 3. Check one or more names. You can search for the next person without losing your selection. Tap a name’s × to remove it before confirming. Each publisher can hold one open territory at a time.
 4. Check **Due back** and tap **Confirm**. Everyone on the assignment shares the same start date (today) and due date (four months from today by default). You can change it to today or any later date.
 
-In **Publishers**, search by name or tap **Available** to see people without an open assignment. Tap a name or choose **View assignments** from its menu. Use the pencil to edit the name or phone number. Clear the phone field to remove it.
+In **Publishers**, search by name or tap **Available** to see people without an open assignment. Tap a name or choose **View assignments** from its menu. The list shows up to 50 characters of **Other details** beside the name, shortened further to fit the screen. Open the publisher to see their phone number and full notes above the assignment. Use the pencil to edit their name, phone or details. Clear an optional field and save to remove it.
 
 - With an active assignment, check the dates and who shares the territory. Tap **View territory** to open the map. Choose **Release** or **Release for all** to review and confirm a return.
 - With no current assignment, tap **Assign territory** and choose an available territory by number or zone. The publisher is already selected. You can add others, set the due date and confirm.
@@ -89,9 +89,16 @@ Use **Release** for an ordinary return so the dates remain in reports.
 
 Open the three-dot menu in the **Publishers** header. The menu beside a name applies to that person only.
 
-- **Export to .txt** saves all active publishers, including people outside the current search. **Include phone numbers** starts off. Turn it on only if the recipient should have the numbers. Check the preview, tap **Save .txt file** and choose a destination. The file excludes territory assignments and archived publishers.
-- **Import from .txt** accepts UTF-8 text with one full name per line and no heading. To include a phone number, put a tab between the name and number. Keep names under 101 characters and numbers at most 40 characters. Use files up to 2 MB with up to 10,000 distinct entries.
-- Choose the file and review the selected names. Repeated and invalid lines are skipped. Possible matches with active or archived records or another line in the file start unchecked. Select a match only to add a separate person. Import adds the selected people without changing existing contacts or assignments.
+- **Export to CSV** saves all active publishers, including people outside the current search. Both switches start on. Turning off **Include phone numbers** or **Include other details** leaves that column blank. Check the preview, then tap **Save CSV file**. The file includes full notes when enabled and excludes assignments and archived publishers.
+- **Import from CSV** reads UTF-8 files with a header row. Only the name is required. Leave missing phone numbers and notes blank. If you edit the CSV in a spreadsheet, set the phone column to text to keep leading zeroes. Names can have up to 100 characters and phone numbers up to 40. The limits are 2 MB per file and 10,000 new publishers per import.
+- Review the new names, phone numbers and notes. Existing names, including archived publishers, are skipped even if their phone numbers or notes differ. If a name appears more than once, the first valid row wins. Matching ignores case and extra spaces. The app checks again when saving and never replaces a publisher or an assignment.
+
+```csv
+Name,Phone number,Other details
+Aline Keza,0780000001,"Mornings, except Mondays"
+Bosco Keza,,Saturdays
+Daniel Mugabo,,
+```
 
 ### Remove a publisher
 
@@ -124,7 +131,7 @@ Tap the download icon and choose where to save the CSV. Each assignment gets one
 
 - The map, road labels, publisher list, assignments and reports work offline. Map boundaries come from a bundled QGIS export. Editing the QGIS project does not automatically update the app. The PDF landmark annotations are omitted.
 - Records and walking starts belong to this installation. There is no device sync, backup restore or automatic import from Ifasi 2. Territory numbers changed between editions. Check boundaries before transferring any old records.
-- A CSV is a report. It cannot restore the app after uninstalling or clearing its storage. Keep exported publisher names private.
+- A publisher CSV can add missing contacts. It cannot restore assignment history or walking starts. Keep exported names, phone numbers and notes private.
 
 ## Compact design and demo
 

@@ -102,7 +102,17 @@ internal fun PublisherAssignments(
                 }
                 IconButton(onClick = close) { Icon(Icons.Outlined.Close, "Close publisher", tint = Muted) }
             }
-            LazyColumn(contentPadding = PaddingValues(top = 12.dp, bottom = 18.dp)) {
+            LazyColumn(contentPadding = PaddingValues(top = if (person.otherDetails == null) 12.dp else 8.dp, bottom = 18.dp)) {
+                person.otherDetails?.let { details ->
+                    item {
+                        Surface(Modifier.fillMaxWidth().padding(bottom = 12.dp), color = Paper, shape = Compact.card) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Other details", style = MaterialTheme.typography.labelMedium, color = Muted)
+                                Text(details, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                }
                 item {
                     Surface(color = Paper, shape = MaterialTheme.shapes.large) {
                         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

@@ -3,18 +3,26 @@ package rw.ifasi3
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
+import java.io.Writer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal sealed interface FileStep {
     data object Choose : FileStep
-    data class Export(val people: List<Publisher>, val phones: Boolean = false) : FileStep
+    data class Export(
+        val people: List<Publisher>,
+        val phones: Boolean = true,
+        val details: Boolean = true
+    ) : FileStep {
+        fun writeTo(out: Writer, limit: Int = people.size) {
+            writePublisherList(if (limit < people.size) people.take(limit) else people, out, phones, details)
+        }
+    }
     data class Review(val filename: String, val list: PublisherImport,
         val selected: Set<Publisher> = list.newPeople.toSet()) : FileStep
     data class Busy(val label: String) : FileStep
@@ -34,25 +42,26 @@ internal class PublisherTransfer(
 
     fun read(resolver: ContentResolver, uri: Uri) {
         if (current.value !is FileStep.Choose && current.value !is FileStep.Review) return
-        perform("Reading publisher list…", "Could not read this file. Choose a UTF-8 .txt file.") {
+        perform("Reading publisher list…", "Could not read this file. Choose a UTF-8 CSV file.") {
             val name = if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
                 runCatching { resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                     if (it.moveToFirst()) it.getString(0) else null
                 } }.getOrNull()
             } else uri.lastPathSegment
-            val people = records.people().first()
-            val list = checkNotNull(resolver.openInputStream(uri)).use { readPublisherList(it, people) }
-            FileStep.Review(name ?: "Publishers.txt", list)
+            val names = records.publisherNames()
+            val list = checkNotNull(resolver.openInputStream(uri)).use { readPublisherList(it, names) }
+            FileStep.Review(name ?: "publishers.csv", list)
         }
     }
 
     fun confirm() {
         val review = current.value as? FileStep.Review ?: return
-        val count = review.selected.size
-        if (count == 0) return
+        if (review.selected.isEmpty()) return
         perform("Adding publishers…", "Could not add the publishers. No names were imported.") {
-            records.addPublishers(review.selected.toList())
-            notify(if (count == 1) "1 publisher imported" else "$count publishers imported")
+            val count = records.importPublishers(review.selected.toList())
+            val skipped = review.selected.size - count
+            val summary = if (count == 1) "1 publisher imported" else "$count publishers imported"
+            notify(if (skipped == 0) summary else "$summary · $skipped skipped because the name already exists")
             null
         }
     }
@@ -61,7 +70,7 @@ internal class PublisherTransfer(
         val request = current.value as? FileStep.Export ?: return
         perform("Saving publisher list…", "Could not save the list. Try another location.") {
             checkNotNull(resolver.openOutputStream(uri, "wt")).bufferedWriter(Charsets.UTF_8).use {
-                writePublisherList(request.people, it, request.phones)
+                request.writeTo(it)
             }
             notify("Publisher list saved")
             null

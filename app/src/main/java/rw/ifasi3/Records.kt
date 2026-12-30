@@ -19,7 +19,8 @@ data class Publisher(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
-    val phone: String? = null
+    val phone: String? = null,
+    val otherDetails: String? = null
 )
 
 @Entity(indices = [Index("area")])
@@ -84,9 +85,21 @@ abstract class Records {
     @Query("DELETE FROM EntryPoint WHERE area=:area")
     abstract suspend fun forget(area: Int)
     @Insert abstract suspend fun add(person: Publisher): Long
-    @Insert abstract suspend fun addPublishers(people: List<Publisher>)
-    @Query("UPDATE Publisher SET name=:name, phone=:phone WHERE id=:id AND archived=0")
-    abstract suspend fun updateContact(id: Long, name: String, phone: String?): Int
+    @Query("SELECT name FROM Publisher")
+    abstract suspend fun publisherNames(): List<String>
+    @Insert protected abstract suspend fun insertPublishers(people: List<Publisher>)
+
+    // A name can be added or restored while the import review is open.
+    @Transaction
+    open suspend fun importPublishers(people: List<Publisher>): Int {
+        val known = publisherNames().mapTo(hashSetOf()) { it.publisherNameKey() }
+        val fresh = people.filter { known.add(it.name.publisherNameKey()) }
+        if (fresh.isNotEmpty()) insertPublishers(fresh)
+        return fresh.size
+    }
+
+    @Query("UPDATE Publisher SET name=:name, phone=:phone, otherDetails=:otherDetails WHERE id=:id AND archived=0")
+    abstract suspend fun updateContact(id: Long, name: String, phone: String?, otherDetails: String?): Int
 
     // Guard the write itself. A confirmation dialog can be older than the latest assignment.
     @Query("""DELETE FROM Publisher WHERE id=:id AND archived=0 AND
@@ -140,11 +153,17 @@ abstract class Records {
 }
 
 @Database(entities = [Publisher::class, AssignmentRecord::class, AssignmentPublisher::class, EntryPoint::class],
-    version = 4, exportSchema = false)
+    version = 5, exportSchema = false)
 abstract class IfasiDatabase : RoomDatabase() {
     abstract fun records(): Records
 
     companion object {
+        val publisherDetails = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE Publisher ADD COLUMN otherDetails TEXT")
+            }
+        }
+
         val publisherPhone = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE Publisher ADD COLUMN phone TEXT")
@@ -177,7 +196,8 @@ abstract class IfasiDatabase : RoomDatabase() {
 
 class IfasiApp : Application() {
     private val db by lazy { Room.databaseBuilder(this, IfasiDatabase::class.java, "ifasi3.db")
-        .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments, IfasiDatabase.publisherPhone).build() }
+        .addMigrations(IfasiDatabase.addArchive, IfasiDatabase.sharedAssignments,
+            IfasiDatabase.publisherPhone, IfasiDatabase.publisherDetails).build() }
     val records get() = db.records()
     suspend fun atlas() = withContext(Dispatchers.IO) { Atlas.read(assets.open("kigali.tsv")) }
 }
@@ -240,10 +260,10 @@ class FieldModel(private val records: Records, loadMap: suspend () -> Atlas) : V
             }
         }
 
-    suspend fun savePublisher(name: String, phone: String, existing: Publisher?) {
-        val contact = publisherContact(name, phone)
+    suspend fun savePublisher(name: String, phone: String, otherDetails: String, existing: Publisher?) {
+        val contact = publisherContact(name, phone, otherDetails)
         if (existing == null) records.add(contact)
-        else require(records.updateContact(existing.id, contact.name, contact.phone) == 1) {
+        else require(records.updateContact(existing.id, contact.name, contact.phone, contact.otherDetails) == 1) {
             "Publisher changed. Reopen their details."
         }
         errors.tryEmit("Publisher saved")

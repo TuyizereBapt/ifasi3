@@ -33,12 +33,13 @@ internal fun PublisherFiles(ui: FieldState, model: FieldModel) {
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) transfer.read(resolver, uri)
     }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) transfer.export(resolver, uri)
     }
     fun launchPicker(export: Boolean) {
         try {
-            if (export) save.launch("publishers.txt") else open.launch(arrayOf("text/plain"))
+            if (export) save.launch("publishers.csv")
+            else open.launch(arrayOf("text/csv", "text/comma-separated-values", "application/vnd.ms-excel", "text/plain"))
         } catch (_: ActivityNotFoundException) {
             transfer.show(FileStep.Failure("No document picker is available on this device."))
         }
@@ -49,10 +50,10 @@ internal fun PublisherFiles(ui: FieldState, model: FieldModel) {
             Icon(Icons.Outlined.MoreVert, "Publisher list options")
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Paper) {
-            DropdownMenuItem(text = { Text("Import from .txt") },
+            DropdownMenuItem(text = { Text("Import from CSV") },
                 leadingIcon = { Icon(Icons.Outlined.FileUpload, null, tint = Primary) },
                 onClick = { menu = false; transfer.show(FileStep.Choose) })
-            DropdownMenuItem(text = { Text("Export to .txt") }, enabled = ui.activePeople.isNotEmpty(),
+            DropdownMenuItem(text = { Text("Export to CSV") }, enabled = ui.activePeople.isNotEmpty(),
                 leadingIcon = { Icon(Icons.Outlined.FileDownload, null) },
                 onClick = { menu = false; transfer.show(FileStep.Export(ui.activePeople)) })
         }
@@ -61,33 +62,27 @@ internal fun PublisherFiles(ui: FieldState, model: FieldModel) {
         null -> Unit
         FileStep.Choose -> PublisherActionSheet("Import publishers", close) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Choose a UTF-8 .txt file with one full name per line. To include a phone number, add a tab after the name.",
+                Text("Choose a UTF-8 CSV file with column names in the first row. Leave missing phone numbers and other details blank.",
                     style = MaterialTheme.typography.bodyMedium, color = Muted)
                 Spacer(Modifier.height(16.dp))
-                FilePreview("Example", listOf("Alice Mutoni", "David Rukundo", "Élise Niyonsenga"))
-                Text("You can review the names before saving.", Modifier.padding(top = 12.dp), color = Muted)
-                FileButton(Icons.Outlined.FolderOpen, "Choose .txt file") { launchPicker(false) }
+                FilePreview("Example", listOf(PUBLISHER_HEADER, "Aline Keza,0780000001,Mornings",
+                    "Bosco Keza,,Saturdays", "Daniel Mugabo,,"))
+                Text("Existing and repeated names are skipped.", Modifier.padding(top = 12.dp), color = Muted)
+                FileButton(Icons.Outlined.FolderOpen, "Choose CSV file") { launchPicker(false) }
             }
         }
         is FileStep.Export -> PublisherActionSheet("Export publisher list", close) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                FileLabel("publishers.txt", if (page.people.size == 1) "1 active publisher"
+                FileLabel("publishers.csv", if (page.people.size == 1) "1 active publisher"
                     else "${page.people.size} active publishers")
-                Row(Modifier.fillMaxWidth().toggleable(page.phones, role = Role.Switch) {
-                    transfer.show(page.copy(phones = it))
-                }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(end = 10.dp)) {
-                        Text("Include phone numbers", style = MaterialTheme.typography.titleSmall)
-                        Text("Only for publishers with a saved number", style = MaterialTheme.typography.bodySmall, color = Muted)
-                    }
-                    Switch(checked = page.phones, onCheckedChange = null)
-                }
+                ExportOption("Include phone numbers", page.phones) { transfer.show(page.copy(phones = it)) }
+                ExportOption("Include other details", page.details) { transfer.show(page.copy(details = it)) }
+                val previewCount = minOf(3, page.people.size)
                 val sample = remember(page) {
-                    java.io.StringWriter().also { writePublisherList(page.people.take(3), it, page.phones) }
-                        .toString().trimEnd().lines()
+                    java.io.StringWriter().also { page.writeTo(it, limit = previewCount) }.toString().trimEnd().lines()
                 }
-                FilePreview("File preview", sample, page.people.size - sample.size)
-                FileButton(Icons.Outlined.FileDownload, "Save .txt file") { launchPicker(true) }
+                FilePreview("File preview", sample, page.people.size - previewCount)
+                FileButton(Icons.Outlined.FileDownload, "Save CSV file") { launchPicker(true) }
             }
         }
         is FileStep.Review -> PublisherActionSheet("Review import", close) {
@@ -97,6 +92,16 @@ internal fun PublisherFiles(ui: FieldState, model: FieldModel) {
             text = { Column { Text(page.label); LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp)) } })
         is FileStep.Failure -> AlertDialog(onDismissRequest = close, title = { Text("Publisher list") },
             text = { Text(page.reason) }, confirmButton = { TextButton(onClick = close) { Text("OK") } })
+    }
+}
+
+@Composable
+private fun ExportOption(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = Compact.touch)
+        .toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 10.dp), style = MaterialTheme.typography.titleSmall)
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 
@@ -140,10 +145,10 @@ private fun FilePreview(label: String, lines: List<String>, more: Int = 0) {
 @Composable
 private fun ColumnScope.ImportReview(page: FileStep.Review, transfer: PublisherTransfer, change: () -> Unit) {
     val list = page.list
-    val total = list.newPeople.size + list.matches.size
     val summary = buildList {
-        add(if (total == 1) "1 name" else "$total names")
-        if (list.repeated > 0) add("${list.repeated} repeated")
+        add("${list.newPeople.size} new")
+        if (list.duplicates == 1) add("1 duplicate skipped")
+        else if (list.duplicates > 1) add("${list.duplicates} duplicates skipped")
         if (list.invalid > 0) add("${list.invalid} invalid")
     }.joinToString(" · ")
     val toggle: (Publisher) -> Unit = { person ->
@@ -152,22 +157,9 @@ private fun ColumnScope.ImportReview(page: FileStep.Review, transfer: PublisherT
     }
     LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
         item { FileLabel(page.filename, summary, change) }
-        if (list.invalid + list.repeated > 0) item {
-            Text("Repeated and invalid lines are skipped.", style = MaterialTheme.typography.bodySmall, color = Muted)
-        }
         if (list.newPeople.isNotEmpty()) {
             item { Text("New names", Modifier.padding(top = 14.dp, bottom = 8.dp), style = MaterialTheme.typography.titleMedium) }
             items(list.newPeople, contentType = { "contact" }) { person ->
-                ImportRow(person, person in page.selected, toggle)
-            }
-        }
-        if (list.matches.isNotEmpty()) {
-            item {
-                Text("Possible duplicates", Modifier.padding(top = 14.dp), style = MaterialTheme.typography.titleMedium)
-                Text("These names also appear in your records or this file. Select only if they are different people.",
-                    Modifier.padding(top = 4.dp, bottom = 8.dp), style = MaterialTheme.typography.bodySmall, color = Muted)
-            }
-            items(list.matches, contentType = { "contact" }) { person ->
                 ImportRow(person, person in page.selected, toggle)
             }
         }
@@ -186,6 +178,7 @@ private fun ImportRow(person: Publisher, checked: Boolean, toggle: (Publisher) -
         Column(Modifier.weight(1f)) {
             Text(person.name, style = MaterialTheme.typography.titleSmall)
             person.phone?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Muted) }
+            person.otherDetails?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Muted) }
         }
         Checkbox(checked, null)
     }
